@@ -300,7 +300,7 @@ export function renderHtml(r: Report): string {
     esc(TAX_NOTE),
     'Profit after 2, 5 and 7 years is what the investment is worth by then, after the tax due at that point; a term is left out when the offer matures before it. ' +
       'CDBs, LCIs and LCAs pay only at maturity, and Tesouro sold early is at market price.',
-    'Only long-term investments are listed: nothing you can withdraw any day, and CDBs that run for 2 years or more.',
+    'Only long-term investments are listed: nothing you can withdraw any day, and CDBs, LCs, RDBs and Tesouro bonds that run for 2 years or more. Tax-exempt LCIs and LCAs can have any term.',
     'Tesouro Direto: B3 custody of 0.20% a year is deducted. Bonds are held to maturity.',
     `FGC covers CDB, LCI, LCA, LC and RDB up to ${brl(FGC_LIMIT)} per CPF per institution, interest included, with R$ 1.000.000 every 4 years.`,
     'Web offers are read by a model from search results and kept only when the page text states the rate. Rates change during the day: confirm at the broker.',

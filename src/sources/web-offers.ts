@@ -54,7 +54,7 @@ export function searchPrompt(today: Date): string {
       'nos apps do PicPay, do Nubank e do Inter, e só neles: os títulos que esses bancos emitem e os de outros bancos ' +
       'vendidos na área de investimentos desses apps. Ignore ofertas de outras corretoras (XP, BTG, Rico...). ' +
       'A prioridade são CDBs prefixados (taxa fixa em % a.a.) com vencimento em 2 anos ou mais: inclua pelo menos 6, se houver. ' +
-      'Depois inclua CDBs pós-fixados (% do CDI) e IPCA+ de 2 anos ou mais, e LCI, LCA, LC e RDB de qualquer prazo. ' +
+      'Depois inclua CDBs pós-fixados (% do CDI) e IPCA+, LC e RDB, todos de 2 anos ou mais, e LCI e LCA de qualquer prazo. ' +
       'Traga ofertas dos três apps, não só de um. Não inclua nada com liquidez diária. Bons pontos de partida são ' +
       'as páginas de investimentos do PicPay, do Nubank e do Inter e notícias sobre as taxas de renda fixa desses apps. ' +
       'Abra no máximo 4 páginas, as que listam mais ofertas.',

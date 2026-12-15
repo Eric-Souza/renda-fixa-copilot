@@ -15,6 +15,7 @@ describe('rankOffers', () => {
     offer({ id: 'd', name: 'CDB D', rate: 140, maturity: '2028-01-01', minimum: 50_000 }),
     offer({ id: 'e', name: 'CDB E', rate: 110, maturity: '2029-01-01' }),
     offer({ id: 'f', name: 'LCI F', product: 'LCI', rate: 100, liquidity: 'daily', maturity: '2029-01-01' }),
+    offer({ id: 'g', name: 'RDB G', product: 'RDB', rate: 130, maturity: '2027-10-01' }),
   ]
   const ranking = rankOffers(offers, 10_000, flat, TODAY)
 
@@ -46,6 +47,8 @@ describe('rankOffers', () => {
   it('leaves out CDBs that run for under 2 years, even when they pay the most', () => {
     const picked = [...ranking.cdbs.buckets, ...ranking.buckets].flatMap((b) => b.picks.map((p) => p.offer.name))
     expect(picked).not.toContain('CDB A')
+    // RDBs are taxed like CDBs, so the same minimum applies
+    expect(picked).not.toContain('RDB G')
     expect(ranking.cdbs.buckets.map((b) => b.label)).toEqual(['2 to 3 years', '3 to 6 years', 'Over 6 years'])
     // Only E runs for 2 years or more and is held to maturity
     expect(ranking.cdbsConsidered).toBe(1)

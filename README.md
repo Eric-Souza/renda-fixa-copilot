@@ -8,7 +8,7 @@ Runs on a GitHub Actions cron, every weekday at 08:00 Brasília time.
 
 ## What's in the email
 
-Only long-term investments are recommended: nothing with daily liquidity, and only CDBs that run for 2 years or more. LCIs, LCAs and Tesouro can have any term.
+Only long-term investments are recommended: nothing with daily liquidity, and only CDBs, LCs, RDBs and Tesouro bonds that run for 2 years or more, when income tax is at its lowest. Tax-exempt LCIs and LCAs can have any term.
 
 - **Best CDBs** come first: the top 5 CDBs for 2 to 3 years, 3 to 6 years and over 6 years, prefixed CDBs first, always including the best post-fixed and IPCA+ CDB found for each term. Each pick shows:
   - where to invest, the rate, the maturity, and the net profit for each amount (R$ 75k, 100k and 150k by default) after 2, 5 and 7 years and at maturity

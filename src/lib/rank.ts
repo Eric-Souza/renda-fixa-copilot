@@ -5,7 +5,7 @@
 import type { Benchmarks } from './benchmarks'
 import { guarantee, type Guarantee } from './fgc'
 import { type Offer, rateLabel } from './offer'
-import { grossFactor, simulate, type Simulation } from './simulate'
+import { grossFactor, simulate, type Simulation, TAX_EXEMPT } from './simulate'
 
 const DAY = 86_400_000
 
@@ -17,8 +17,11 @@ export const BUCKETS = [
 ] as const
 export type BucketId = (typeof BUCKETS)[number]['id']
 
-/** Only CDBs that run for 2 years or more are recommended */
-export const MIN_CDB_DAYS = 2 * 365
+/**
+ * Only taxed investments (CDB, LC, RDB, Tesouro) that run for 2 years or more are recommended, when
+ * income tax is at its lowest. Tax-exempt LCIs and LCAs can have any term.
+ */
+export const MIN_TAXED_DAYS = 2 * 365
 const CDB_BUCKETS: readonly { id: BucketId; label: string; maxDays: number }[] = [
   { id: 'medium', label: '2 to 3 years', maxDays: 3 * 366 },
   BUCKETS[2],
@@ -83,7 +86,7 @@ export interface Ranking extends Picks {
   /** The amount the picks are ranked by: the smallest of the amounts */
   amount: number
   amounts: number[]
-  /** The same picks among CDBs alone, those that run for at least MIN_CDB_DAYS */
+  /** The same picks among CDBs alone, those that run for at least MIN_TAXED_DAYS */
   cdbs: Picks
   /** How many CDBs can be picked */
   cdbsConsidered: number
@@ -183,10 +186,11 @@ export function rankOffers(offers: Offer[], amountOrAmounts: number | number[], 
   if (!amounts.length) throw new Error('rankOffers needs at least one amount')
   const amount = amounts[0]
   const all = offers.map((o) => rank(o, amounts, b, today)).sort(byNet)
-  // Only long-term investments are recommended: nothing withdrawn any day, and CDBs of 2 years or more
+  // Only long-term investments are recommended: nothing withdrawn any day, and taxed ones of 2 years or more
   const longTerm = (r: Ranked) =>
     r.offer.liquidity !== 'daily' &&
-    (r.offer.product !== 'CDB' || new Date(`${r.offer.maturity}T00:00:00Z`).getTime() - today.getTime() >= MIN_CDB_DAYS * DAY)
+    (TAX_EXEMPT.includes(r.offer.product) ||
+      new Date(`${r.offer.maturity}T00:00:00Z`).getTime() - today.getTime() >= MIN_TAXED_DAYS * DAY)
   const recommendable = all.filter(longTerm)
   const affordable = recommendable.filter((r) => !r.offer.minimum || r.offer.minimum <= amount)
   return {
