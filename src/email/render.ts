@@ -55,6 +55,30 @@ const BAD = '#b3261e'
 const WARN = '#8a5a00'
 const WARN_BG = '#fff6e0'
 
+/**
+ * Each app's brand color, from its own site: main for borders, text where it must read on white
+ * (PicPay's green and Inter's orange are too light for text), tint for backgrounds.
+ */
+const BRANDS = [
+  { name: /picpay/i, main: '#21C25E', text: '#11743a', tint: '#e8f8ee' },
+  { name: /nubank|\bnu (financeira|invest)\b/i, main: '#820AD1', text: '#820AD1', tint: '#f3e7fb' },
+  { name: /\binter\b/i, main: '#FF7A00', text: '#a34e00', tint: '#fff1e5' },
+]
+
+/** One app's colors; Tesouro, sold in every app, has none */
+const brandOf = (platform: string) => {
+  const found = BRANDS.filter((b) => b.name.test(platform))
+  return found.length === 1 ? found[0] : undefined
+}
+
+/** The app to invest through, in its brand colors when it has them */
+const platformLabel = (platform: string) => {
+  const b = brandOf(platform)
+  return b
+    ? `<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${b.tint};color:${b.text};font-weight:700;">${esc(platform)}</span>`
+    : `<b style="color:${INK};">${esc(platform)}</b>`
+}
+
 const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
 
 /** "R$ 75.000" to "R$ 75k", to keep labels short */
@@ -155,16 +179,18 @@ function profitTable(x: Ranked): string {
 function pickCard(x: Ranked, rank?: number): string {
   const vs = x.sim.vsCdi
   const first = rank === 1
+  const brand = brandOf(x.offer.platform)
   const number = rank
     ? `<td width="38" style="vertical-align:top;"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;` +
-      `background:${first ? BRAND : '#dfe7e2'};color:${first ? '#ffffff' : BRAND_DARK};text-align:center;font-weight:700;font-size:13px;">${rank}</div></td>`
+      `background:${brand?.main ?? (first ? BRAND : '#dfe7e2')};color:${brand || first ? '#ffffff' : BRAND_DARK};text-align:center;font-weight:700;font-size:13px;">${rank}</div></td>`
     : ''
+  const edge = brand ? `border-left:4px solid ${brand.main};` : ''
   return (
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid ${LINE};border-radius:10px;margin:0 0 10px;background:${CARD};">` +
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid ${LINE};${edge}border-radius:10px;margin:0 0 10px;background:${CARD};">` +
     `<tr><td style="padding:14px 16px;">` +
     `<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>${number}<td style="vertical-align:top;">` +
     `<a href="${esc(x.offer.source.url)}" style="color:${INK};font-weight:700;font-size:16px;text-decoration:none;">${esc(x.offer.name)}</a>` +
-    `<div style="color:${MUTED};font-size:13px;margin:2px 0 8px;">Invest through <b style="color:${INK};">${esc(x.offer.platform)}</b></div>` +
+    `<div style="color:${MUTED};font-size:13px;margin:2px 0 8px;">Invest through ${platformLabel(x.offer.platform)}</div>` +
     `<div>${badges(x)}</div>` +
     `</td></tr></table>` +
     `<div style="margin-top:6px;border-top:1px solid ${LINE};">` +
@@ -188,10 +214,10 @@ const bullets = (items: string[], style = '') =>
   `<ul style="margin:0 0 0 18px;padding:0;line-height:1.6;${style}">${items.map((i) => `<li style="margin-bottom:4px;">${i}</li>`).join('')}</ul>`
 
 /** A white block on the page, with a heading and a line under it */
-function section(title: string, body: string, intro = '', accent = false): string {
+function section(title: string, body: string, intro = '', accent = false, accentColor = BRAND): string {
   return (
     `<tr><td style="padding:0 0 16px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${CARD};border-radius:14px;${accent ? `border-top:4px solid ${BRAND};` : ''}">` +
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${CARD};border-radius:14px;${accent ? `border-top:4px solid ${accentColor};` : ''}">` +
     `<tr><td class="pad" style="padding:22px 24px;">` +
     `<h2 style="font-size:20px;margin:0 0 4px;color:${INK};">${esc(title)}</h2>` +
     (intro ? p(intro, `color:${MUTED};font-size:13px;margin-top:0;`) : '') +
@@ -226,11 +252,11 @@ function hero(x: Ranked): string {
   const body =
     `<div style="font-size:24px;font-weight:800;color:${INK};margin:2px 0;">${esc(x.offer.name)} · ${esc(rateLabel(x.offer))}</div>` +
     `<div style="color:${MUTED};font-size:14px;margin-bottom:10px;">${pct(x.sim.netAnnual)} a year after tax, until ${br(x.sim.until)} (${term(x.sim.days)}). ` +
-    `Invest through <b style="color:${INK};">${esc(x.offer.platform)}</b>.</div>` +
+    `Invest through ${platformLabel(x.offer.platform)}.</div>` +
     `<div style="margin-bottom:12px;">${badges(x)}</div>` +
     `<div style="font-size:0;">${tiles}</div>` +
     warningBoxes(x)
-  return section(x.offer.indexer === 'PRE' ? "Today's best prefixed CDB" : "Today's best CDB", body, '', true)
+  return section("Today's best CDB", body, '', true, brandOf(x.offer.platform)?.main)
 }
 
 export function renderHtml(r: Report): string {
@@ -258,7 +284,7 @@ export function renderHtml(r: Report): string {
     if (bucket.picks.length) cdbBody += h3(`CDBs for ${bucket.label.toLowerCase()}`) + cards(bucket.picks)
   }
   const cdbIntro = hasCdbs
-    ? `${k.cdbsConsidered} CDBs found today that run for 2 years or more, prefixed first, then the best post-fixed and IPCA+ in each term, each ranked by net return after income tax. Each is covered by the FGC up to ${brl(FGC_LIMIT)} per CPF per institution.`
+    ? `${k.cdbsConsidered} CDBs found today that run for 2 years or more, ranked by net return after income tax, with the best prefixed and post-fixed in each term. Each is covered by the FGC up to ${brl(FGC_LIMIT)} per CPF per institution.`
     : ''
   rows.push(section('Best CDBs', cdbBody, cdbIntro))
 
@@ -300,7 +326,7 @@ export function renderHtml(r: Report): string {
     esc(TAX_NOTE),
     'Profit after 2, 5 and 7 years is what the investment is worth by then, after the tax due at that point; a term is left out when the offer matures before it. ' +
       'CDBs, LCIs and LCAs pay only at maturity, and Tesouro sold early is at market price.',
-    'Only long-term investments are listed: nothing you can withdraw any day, and CDBs, LCs, RDBs and Tesouro bonds that run for 2 years or more. Tax-exempt LCIs and LCAs can have any term.',
+    'CDBs, LCs, RDBs and Tesouro bonds are listed only when they run for 2 years or more, held to maturity. Tax-exempt LCIs and LCAs can have any term, daily liquidity included.',
     'Tesouro Direto: B3 custody of 0.20% a year is deducted. Bonds are held to maturity.',
     `FGC covers CDB, LCI, LCA, LC and RDB up to ${brl(FGC_LIMIT)} per CPF per institution, interest included, with R$ 1.000.000 every 4 years.`,
     'Web offers are read by a model from search results and kept only when the page text states the rate. Rates change during the day: confirm at the broker.',

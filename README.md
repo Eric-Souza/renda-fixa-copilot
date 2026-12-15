@@ -8,9 +8,9 @@ Runs on a GitHub Actions cron, every weekday at 08:00 Brasília time.
 
 ## What's in the email
 
-Only long-term investments are recommended: nothing with daily liquidity, and only CDBs, LCs, RDBs and Tesouro bonds that run for 2 years or more, when income tax is at its lowest. Tax-exempt LCIs and LCAs can have any term.
+CDBs, LCs, RDBs and Tesouro bonds are recommended only when they run for 2 years or more, held to maturity, when income tax is at its lowest. Tax-exempt LCIs and LCAs can have any term, daily liquidity included.
 
-- **Best CDBs** come first: the top 5 CDBs for 2 to 3 years, 3 to 6 years and over 6 years, prefixed CDBs first, always including the best post-fixed and IPCA+ CDB found for each term. Each pick shows:
+- **Best CDBs** come first: the top 5 CDBs for 2 to 3 years, 3 to 6 years and over 6 years, always including the best two prefixed, the best two post-fixed and the best IPCA+ CDB found for each term. Picks are tinted with the app's brand color: orange for Inter, purple for Nubank, green for PicPay. Each pick shows:
   - where to invest, the rate, the maturity, and the net profit for each amount (R$ 75k, 100k and 150k by default) after 2, 5 and 7 years and at maturity
   - its net return a year, compared with a CDB at 100% of CDI
   - the FGC guarantee, why it was picked, and what to watch (FGC limit, minimum investment)

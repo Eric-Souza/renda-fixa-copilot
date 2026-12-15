@@ -53,14 +53,15 @@ export function searchPrompt(today: Date): string {
     `Hoje é ${day}. Pesquise na web as ofertas de renda fixa com as maiores taxas disponíveis hoje ou em ${month} ` +
       'nos apps do PicPay, do Nubank e do Inter, e só neles: os títulos que esses bancos emitem e os de outros bancos ' +
       'vendidos na área de investimentos desses apps. Ignore ofertas de outras corretoras (XP, BTG, Rico...). ' +
-      'A prioridade são CDBs prefixados (taxa fixa em % a.a.) com vencimento em 2 anos ou mais: inclua pelo menos 6, se houver. ' +
-      'Depois inclua CDBs pós-fixados (% do CDI) e IPCA+, LC e RDB, todos de 2 anos ou mais, e LCI e LCA de qualquer prazo. ' +
-      'Traga ofertas dos três apps, não só de um. Não inclua nada com liquidez diária. Bons pontos de partida são ' +
+      'Procure CDBs prefixados (taxa fixa em % a.a.) e pós-fixados (% do CDI), pelo menos 5 de cada, se houver, ' +
+      'e também CDBs IPCA+, LC e RDB, todos com vencimento em 2 anos ou mais e sem liquidez diária. ' +
+      'Inclua também LCI e LCA de qualquer prazo, com ou sem liquidez diária. ' +
+      'Traga ofertas dos três apps, não só de um. Bons pontos de partida são ' +
       'as páginas de investimentos do PicPay, do Nubank e do Inter e notícias sobre as taxas de renda fixa desses apps. ' +
       'Abra no máximo 4 páginas, as que listam mais ofertas.',
     '',
     'Responda só com um array JSON compacto (sem espaços nem quebras de linha), sem texto antes ou depois, com até 18 ofertas ' +
-      'específicas (prefixados primeiro) que aparecem nas páginas que você abriu. Omita os campos que seriam null:',
+      'específicas que aparecem nas páginas que você abriu. Omita os campos que seriam null:',
     '[{"product":"CDB|LCI|LCA|LC|RDB","issuer":"banco emissor","indexer":"CDI|CDI+|PRE|IPCA+",' +
       '"rate":120,"termMonths":24 ou null,"maturity":"AAAA-MM-DD" ou "AAAA-MM" ou null,"liquidity":"daily|maturity",' +
       '"minimum":1000 ou null,"platform":"PicPay|Nubank|Inter",' +
