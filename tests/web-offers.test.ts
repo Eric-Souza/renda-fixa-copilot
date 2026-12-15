@@ -48,7 +48,7 @@ describe('parseGroqSearch', () => {
         rate: 8.15,
         maturity: '2031-10',
         liquidity: 'maturity',
-        platform: 'XP',
+        platform: 'Inter',
         sourceUrl: infomoney.url,
         quote: 'CDB FIBRA Taxa: IPC-A + 8,150%',
       },
@@ -132,7 +132,7 @@ describe('checkOffer', () => {
     maturity: null,
     liquidity: 'maturity',
     minimum: 1000,
-    platform: 'XP',
+    platform: 'Inter',
     sourceUrl: 'https://blog.example.com/melhores-cdbs/',
     quote: 'Banco Pine paga 120% do CDI',
   }
@@ -141,17 +141,23 @@ describe('checkOffer', () => {
     const r = checkOffer(raw, pages, TODAY)
     expect(r.ok).toBe(true)
     if (!r.ok) return
-    expect(r.offer).toMatchObject({ product: 'CDB', rate: 120, maturity: '2028-10-27', minimum: 1000, platform: 'XP' })
+    expect(r.offer).toMatchObject({ product: 'CDB', rate: 120, maturity: '2028-10-27', minimum: 1000, platform: 'Inter' })
     expect(r.offer.source).toMatchObject({ kind: 'web', url: pages[0].url })
-    expect(r.offer.id).toBe('web-cdb-banco-pine-cdi-120-2028-10-xp')
+    expect(r.offer.id).toBe('web-cdb-banco-pine-cdi-120-2028-10-inter')
   })
 
   it("falls back to the issuer's own app when the page does not say where", () => {
     const nubank = { ...raw, issuer: 'Nubank', platform: null }
     const r = checkOffer(nubank, pages, TODAY)
     expect(r.ok && r.offer.platform).toBe('Nubank app')
-    const r2 = checkOffer({ ...raw, platform: null }, pages, TODAY)
-    expect(r2.ok && r2.offer.platform).toBe('Not stated: see the source page')
+  })
+
+  it('drops offers sold outside PicPay, Nubank and Inter', () => {
+    expect(rejected({ platform: 'XP' })).toBe('not sold in PicPay, Nubank, Inter')
+    expect(rejected({ platform: null })).toBe('not sold in PicPay, Nubank, Inter')
+    expect(rejected({ platform: 'Interactive Brokers' })).toBe('not sold in PicPay, Nubank, Inter')
+    expect(rejected({ platform: 'Banco Inter' })).toBeUndefined()
+    expect(rejected({ platform: 'PicPay' })).toBeUndefined()
   })
 
   it('matches a quote across whitespace and a decimal comma', () => {
@@ -190,7 +196,7 @@ describe('checkOffer', () => {
 
 describe('rate matching', () => {
   const page: WebPage[] = [{ url: 'https://x.com', title: 'x', content: 'CDB A 120% CDI. CDB B 122,00% CDI. CDB C IPCA + 8,150%. CDB D 12,5% a.a.' }]
-  const base: ExtractedOffer = { product: 'CDB', issuer: 'A', indexer: 'CDI', rate: 120, termMonths: 24, liquidity: 'maturity', sourceUrl: 'https://x.com', quote: '' }
+  const base: ExtractedOffer = { product: 'CDB', issuer: 'A', indexer: 'CDI', rate: 120, termMonths: 24, liquidity: 'maturity', platform: 'Inter', sourceUrl: 'https://x.com', quote: '' }
   const ok = (rate: number, quote: string, indexer: ExtractedOffer['indexer'] = 'CDI') =>
     checkOffer({ ...base, rate, quote, indexer }, page, TODAY).ok
 

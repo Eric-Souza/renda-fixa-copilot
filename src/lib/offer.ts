@@ -42,10 +42,18 @@ export interface Offer {
 }
 
 /** Tesouro Direto bonds are sold through nearly every bank and broker app, at the same rate */
-export const TESOURO_PLATFORM = 'Any bank or broker app (Nubank, Inter, PicPay, XP, BTG...)'
+export const TESOURO_PLATFORM = 'Nubank, Inter or PicPay app'
+
+/** The only apps the investor uses; web offers sold anywhere else are dropped */
+export const PLATFORMS = ['PicPay', 'Nubank', 'Inter'] as const
+const ALLOWED_PLATFORM = /picpay|nubank|\bnu (financeira|invest)\b|\binter\b/i
+
+export function isAllowedPlatform(platform: string): boolean {
+  return ALLOWED_PLATFORM.test(platform)
+}
 
 /** Digital banks sell the CDBs they issue in their own app */
-const OWN_APP = /nubank|nu financeira|banco inter|^inter$|picpay|mercado pago|c6|pagbank|sofisa|btg/i
+const OWN_APP = /nubank|nu financeira|nu invest|banco inter|^inter$|picpay|mercado pago|c6|pagbank|sofisa|btg/i
 
 /** Where to invest: what the page says, else the issuer's own app when it has one */
 export function platformFor(stated: string | null | undefined, issuer: string): string {

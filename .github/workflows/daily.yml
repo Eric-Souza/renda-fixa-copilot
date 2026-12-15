@@ -1,9 +1,9 @@
-name: Monthly report
+name: Daily report
 
 on:
   schedule:
-    # 08:00 in Brasília on the 1st of each month
-    - cron: '0 11 1 * *'
+    # 08:00 in Brasília, Monday to Friday: rates don't move on weekends
+    - cron: '0 11 * * 1-5'
   workflow_dispatch:
     inputs:
       dry_run:

@@ -8,7 +8,7 @@
 
 import { z } from 'zod'
 import { DEFAULT_SEARCH_MODEL, FALLBACK_SEARCH_MODELS } from '../lib/model'
-import { INDEXERS, type Indexer, type Offer, platformFor, type Product } from '../lib/offer'
+import { INDEXERS, type Indexer, isAllowedPlatform, type Offer, platformFor, PLATFORMS, type Product } from '../lib/offer'
 import { SourceError } from './http'
 
 const GROQ_CHAT = 'https://api.groq.com/openai/v1/chat/completions'
@@ -51,18 +51,19 @@ export function searchPrompt(today: Date): string {
   const month = `${MONTHS[today.getUTCMonth()]} de ${today.getUTCFullYear()}`
   return [
     `Hoje é ${day}. Pesquise na web as ofertas de CDB com as maiores taxas disponíveis hoje ou em ${month} ` +
-      'em bancos e corretoras brasileiras. Procure só CDBs com vencimento em 2 anos ou mais (2 a 3 anos, 3 a 5 anos, ' +
+      'nos apps do PicPay, do Nubank e do Inter, e só neles: os CDBs que esses bancos emitem e os de outros bancos ' +
+      'vendidos na área de investimentos desses apps. Ignore ofertas de outras corretoras (XP, BTG, Rico...). Procure só CDBs com vencimento em 2 anos ou mais (2 a 3 anos, 3 a 5 anos, ' +
       'mais de 5 anos), tanto prefixados (taxa fixa em % a.a.) quanto pós-fixados (% do CDI), e também IPCA+. ' +
       'Inclua pelo menos 5 CDBs prefixados, se houver. Inclua algumas LCI e LCA de qualquer prazo se aparecerem, mas a ' +
       'maioria das ofertas deve ser de CDB. Não inclua nada com liquidez diária. Bons pontos de partida são ' +
-      'rankings diários de CDB (Meelion, Investidor10, Yubb) e as colunas "Renda Fixa Hoje" (InfoMoney). ' +
+      'as páginas de investimentos do PicPay, do Nubank e do Inter e notícias sobre as taxas de CDB desses apps. ' +
       'Abra no máximo 4 páginas, as que listam mais ofertas.',
     '',
     'Responda só com um array JSON compacto (sem espaços nem quebras de linha), sem texto antes ou depois, com até 18 ofertas ' +
       'específicas (pelo menos 15 CDBs, se houver) que aparecem nas páginas que você abriu. Omita os campos que seriam null:',
     '[{"product":"CDB|LCI|LCA|LC|RDB","issuer":"banco emissor","indexer":"CDI|CDI+|PRE|IPCA+",' +
       '"rate":120,"termMonths":24 ou null,"maturity":"AAAA-MM-DD" ou "AAAA-MM" ou null,"liquidity":"daily|maturity",' +
-      '"minimum":1000 ou null,"platform":"app ou corretora onde investir (Nubank, Inter, PicPay, XP, BTG...)" ou null,' +
+      '"minimum":1000 ou null,"platform":"PicPay|Nubank|Inter",' +
       '"sourceUrl":"URL da página","quote":"trecho copiado da página que mostra a taxa"}]',
     '',
     'Regras: rate é o número da taxa (120 para 120% do CDI, 15.05 para 15,05% a.a., 8.15 para IPCA + 8,15%). ' +
@@ -264,6 +265,7 @@ export function checkOffer(raw: ExtractedOffer, pages: WebPage[], today: Date): 
   const iso = maturity.toISOString().slice(0, 10)
   const product = raw.product as Product
   const platform = platformFor(raw.platform, issuer)
+  if (!isAllowedPlatform(platform)) return fail(`not sold in ${PLATFORMS.join(', ')}`)
   return {
     ok: true,
     offer: {
