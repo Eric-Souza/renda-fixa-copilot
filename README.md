@@ -10,7 +10,7 @@ Runs on a GitHub Actions cron, every weekday at 08:00 Brasília time.
 
 Only long-term investments are recommended: nothing with daily liquidity, and only CDBs that run for 2 years or more. LCIs, LCAs and Tesouro can have any term.
 
-- **Best CDBs** come first: the top 5 CDBs for 2 to 3 years, 3 to 6 years and over 6 years, always including the best prefixed, post-fixed and IPCA+ CDB found for each term. Each pick shows:
+- **Best CDBs** come first: the top 5 CDBs for 2 to 3 years, 3 to 6 years and over 6 years, prefixed CDBs first, always including the best post-fixed and IPCA+ CDB found for each term. Each pick shows:
   - where to invest, the rate, the maturity, and the net profit for each amount (R$ 75k, 100k and 150k by default) after 2, 5 and 7 years and at maturity
   - its net return a year, compared with a CDB at 100% of CDI
   - the FGC guarantee, why it was picked, and what to watch (FGC limit, minimum investment)

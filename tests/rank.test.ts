@@ -66,15 +66,22 @@ describe('CDB picks', () => {
   const prefixed = offer({ id: 'pre', name: 'CDB Pre', indexer: 'PRE', rate: 14, maturity: '2030-10-27' })
   const ranking = rankOffers([...postFixed, prefixed], 10_000, flat, TODAY)
 
-  it('keeps the best prefixed CDB in a term even when post-fixed ones pay more', () => {
+  it('lists prefixed CDBs first even when post-fixed ones pay more', () => {
     const [bucket] = ranking.cdbs.buckets.filter((b) => b.picks.length)
     const names = bucket.picks.map((p) => p.offer.name)
     expect(names).toHaveLength(5)
-    expect(names).toContain('CDB Pre')
-    expect(names[0]).toBe('CDB 125% CDI')
-    // Still listed by net return
-    const nets = bucket.picks.map((p) => p.sim.netAnnual)
+    expect(names[0]).toBe('CDB Pre')
+    expect(names[1]).toBe('CDB 125% CDI')
+    expect(ranking.cdbs.best?.offer.name).toBe('CDB Pre')
+    // The rest by net return
+    const nets = bucket.picks.slice(1).map((p) => p.sim.netAnnual)
     expect(nets).toEqual([...nets].sort((a, b) => b - a))
+  })
+
+  it('fills the places left with prefixed CDBs before post-fixed ones', () => {
+    const pres = [13, 12.5].map((rate) => offer({ id: `pre-${rate}`, name: `CDB Pre ${rate}`, indexer: 'PRE', rate, maturity: '2030-10-27' }))
+    const [bucket] = rankOffers([...postFixed, prefixed, ...pres], 10_000, flat, TODAY).cdbs.buckets.filter((b) => b.picks.length)
+    expect(bucket.picks.map((p) => p.offer.name)).toEqual(['CDB Pre', 'CDB Pre 13', 'CDB Pre 12.5', 'CDB 125% CDI', 'CDB 124% CDI'])
   })
 })
 

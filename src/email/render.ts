@@ -230,7 +230,7 @@ function hero(x: Ranked): string {
     `<div style="margin-bottom:12px;">${badges(x)}</div>` +
     `<div style="font-size:0;">${tiles}</div>` +
     warningBoxes(x)
-  return section("Today's best CDB", body, '', true)
+  return section(x.offer.indexer === 'PRE' ? "Today's best prefixed CDB" : "Today's best CDB", body, '', true)
 }
 
 export function renderHtml(r: Report): string {
@@ -258,7 +258,7 @@ export function renderHtml(r: Report): string {
     if (bucket.picks.length) cdbBody += h3(`CDBs for ${bucket.label.toLowerCase()}`) + cards(bucket.picks)
   }
   const cdbIntro = hasCdbs
-    ? `${k.cdbsConsidered} CDBs found today that run for 2 years or more, ranked by net return after income tax, with the best prefixed and post-fixed in each term. Each is covered by the FGC up to ${brl(FGC_LIMIT)} per CPF per institution.`
+    ? `${k.cdbsConsidered} CDBs found today that run for 2 years or more, prefixed first, then the best post-fixed and IPCA+ in each term, each ranked by net return after income tax. Each is covered by the FGC up to ${brl(FGC_LIMIT)} per CPF per institution.`
     : ''
   rows.push(section('Best CDBs', cdbBody, cdbIntro))
 

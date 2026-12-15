@@ -50,17 +50,17 @@ export function searchPrompt(today: Date): string {
   const day = today.toISOString().slice(0, 10)
   const month = `${MONTHS[today.getUTCMonth()]} de ${today.getUTCFullYear()}`
   return [
-    `Hoje é ${day}. Pesquise na web as ofertas de CDB com as maiores taxas disponíveis hoje ou em ${month} ` +
-      'nos apps do PicPay, do Nubank e do Inter, e só neles: os CDBs que esses bancos emitem e os de outros bancos ' +
-      'vendidos na área de investimentos desses apps. Ignore ofertas de outras corretoras (XP, BTG, Rico...). Procure só CDBs com vencimento em 2 anos ou mais (2 a 3 anos, 3 a 5 anos, ' +
-      'mais de 5 anos), tanto prefixados (taxa fixa em % a.a.) quanto pós-fixados (% do CDI), e também IPCA+. ' +
-      'Inclua pelo menos 5 CDBs prefixados, se houver. Inclua algumas LCI e LCA de qualquer prazo se aparecerem, mas a ' +
-      'maioria das ofertas deve ser de CDB. Não inclua nada com liquidez diária. Bons pontos de partida são ' +
-      'as páginas de investimentos do PicPay, do Nubank e do Inter e notícias sobre as taxas de CDB desses apps. ' +
+    `Hoje é ${day}. Pesquise na web as ofertas de renda fixa com as maiores taxas disponíveis hoje ou em ${month} ` +
+      'nos apps do PicPay, do Nubank e do Inter, e só neles: os títulos que esses bancos emitem e os de outros bancos ' +
+      'vendidos na área de investimentos desses apps. Ignore ofertas de outras corretoras (XP, BTG, Rico...). ' +
+      'A prioridade são CDBs prefixados (taxa fixa em % a.a.) com vencimento em 2 anos ou mais: inclua pelo menos 6, se houver. ' +
+      'Depois inclua CDBs pós-fixados (% do CDI) e IPCA+ de 2 anos ou mais, e LCI, LCA, LC e RDB de qualquer prazo. ' +
+      'Traga ofertas dos três apps, não só de um. Não inclua nada com liquidez diária. Bons pontos de partida são ' +
+      'as páginas de investimentos do PicPay, do Nubank e do Inter e notícias sobre as taxas de renda fixa desses apps. ' +
       'Abra no máximo 4 páginas, as que listam mais ofertas.',
     '',
     'Responda só com um array JSON compacto (sem espaços nem quebras de linha), sem texto antes ou depois, com até 18 ofertas ' +
-      'específicas (pelo menos 15 CDBs, se houver) que aparecem nas páginas que você abriu. Omita os campos que seriam null:',
+      'específicas (prefixados primeiro) que aparecem nas páginas que você abriu. Omita os campos que seriam null:',
     '[{"product":"CDB|LCI|LCA|LC|RDB","issuer":"banco emissor","indexer":"CDI|CDI+|PRE|IPCA+",' +
       '"rate":120,"termMonths":24 ou null,"maturity":"AAAA-MM-DD" ou "AAAA-MM" ou null,"liquidity":"daily|maturity",' +
       '"minimum":1000 ou null,"platform":"PicPay|Nubank|Inter",' +

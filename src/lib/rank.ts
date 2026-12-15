@@ -135,14 +135,19 @@ const byNet = (a: Ranked, b: Ranked) => b.sim.netAnnual - a.sim.netAnnual
 /** Prefixed, post-fixed and inflation-linked rates, each with its own risk */
 const RATE_KINDS = [['PRE'], ['CDI', 'CDI+', 'SELIC+'], ['IPCA+']]
 
+/** The investor prefers prefixed CDBs, so they come first, each kind by net return */
+const prefixedFirst = (a: Ranked, b: Ranked) =>
+  Number(b.offer.indexer === 'PRE') - Number(a.offer.indexer === 'PRE') || byNet(a, b)
+
 /**
- * The best of each kind of rate first, then the rest by net return. Ranked by net alone, one kind
- * can fill every place (post-fixed when the Selic is expected to stay high), and the investor
- * still wants the best prefixed CDB to compare.
+ * The best of each kind of rate, then prefixed ones for the places left, then the rest. Ranked by
+ * net alone, one kind can fill every place (post-fixed when the Selic is expected to stay high),
+ * and the investor still wants the best post-fixed and IPCA+ CDB to compare.
  */
 function mixed(sorted: Ranked[], n: number): Ranked[] {
   const firsts = RATE_KINDS.map((kind) => sorted.find((r) => kind.includes(r.offer.indexer))).filter((r) => r !== undefined)
-  return [...firsts, ...sorted.filter((r) => !firsts.includes(r))].slice(0, n).sort(byNet)
+  const rest = sorted.filter((r) => !firsts.includes(r)).sort(prefixedFirst)
+  return [...firsts, ...rest].slice(0, n).sort(prefixedFirst)
 }
 
 /**
@@ -200,7 +205,10 @@ export function rankOffers(offers: Offer[], amountOrAmounts: number | number[], 
   }
 }
 
-/** Offers already sorted by net return, from best; `mix` keeps the best of each kind of rate in every bucket */
+/**
+ * Offers already sorted by net return, from best. `mix` keeps the best of each kind of rate in every
+ * bucket and puts prefixed ones first, so the best is the best prefixed one when there is one.
+ */
 function picks(sorted: Ranked[], perBucket: number, terms: typeof CDB_BUCKETS = BUCKETS, mix = false): Picks {
   const buckets: Bucket[] = terms.map((bucket) => ({ id: bucket.id, label: bucket.label, picks: [] as Ranked[] }))
   for (const r of sorted) {
@@ -208,7 +216,7 @@ function picks(sorted: Ranked[], perBucket: number, terms: typeof CDB_BUCKETS = 
     if (i >= 0) buckets[i].picks.push(r)
   }
   for (const bucket of buckets) bucket.picks = mix ? mixed(bucket.picks, perBucket) : bucket.picks.slice(0, perBucket)
-  const best = buckets.flatMap((bucket) => bucket.picks.slice(0, 1)).sort(byNet)[0]
+  const best = buckets.flatMap((bucket) => bucket.picks.slice(0, 1)).sort(mix ? prefixedFirst : byNet)[0]
   return { best, buckets }
 }
 
